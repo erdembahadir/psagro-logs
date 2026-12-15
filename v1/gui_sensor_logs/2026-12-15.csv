@@ -1,0 +1,2 @@
+timestamp,temperature,humidity,flow_pump1_pulses,flow_pump1_lpm,flow_pump2_pulses,flow_pump2_lpm,soil_Kutu1_A,soil_Kutu1_B,soil_Kutu1_C,soil_Kutu2_A,soil_Kutu2_B,soil_Kutu2_C,soil_Kutu3_A,soil_Kutu3_B,soil_Kutu3_C,soil_Kutu4_A,soil_Kutu4_B,soil_Kutu4_C
+2026-12-15T16:47:46,,,0,0.0,0,0.0,293,290,283,272,266,267,272,277,279,272,261,249

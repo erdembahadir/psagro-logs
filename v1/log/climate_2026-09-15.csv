@@ -1,0 +1,4 @@
+timestamp,temperature,humidity,soil_moisture,soil_temp,soil_ec,soil_ph,npk_moisture,npk_temp,npk_ec,npk_ph,N,P,K,resistive_raw,resistive_voltage,resistive_moisture
+2026-09-15 00:16:05,,,,,,,,,,,,,,,,
+2026-09-15 00:46:05,,,,,,,,,,,,,,,,
+2026-09-15 01:16:05,,,,,,,,,,,,,,,,
