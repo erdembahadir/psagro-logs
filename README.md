@@ -30,7 +30,8 @@ Irrigation data before and after this change is therefore not directly comparabl
 
 ### `v2/sensors/sensors_YYYY-MM-DD.csv`
 
-One row every 1800 s (idle) or every 10 s while any pump is on; first row at logger start.
+Logging interval: one row every **30 min** (1800 s) until 2026-12-15, every **20 min** (1200 s)
+from 2026-12-15 (evening), and every **10 s** while any pump is on. The first row is written at logger start.
 Empty cell = sensor error (`CLIMATE,ERR`), NaN / unavailable ADC, or data older than 10 s.
 
 ```
