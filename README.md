@@ -38,9 +38,50 @@ Empty cell = sensor error (`CLIMATE,ERR`), NaN / unavailable ADC, or data older 
 timestamp, temperature, humidity,
 flow1_pulses, flow1_lpm, flow2_pulses, flow2_lpm,
 pump1, pump2, pump3, pump4,
-S1_mv, S2_mv, ... S16_mv
+P11_mv, P12_mv, P13_mv, P14_mv,  P21_mv ... P24_mv,  P31_mv ... P34_mv,
+S13_mv, S14_mv, S15_mv, S16_mv
 ```
-`timestamp` is ISO local time (seconds). `pumpN` is 0/1. S13–S16 are spare channels.
+`timestamp` is ISO local time (seconds). `pumpN` is 0/1.
+
+**Soil columns are named by plant position** (`<name>_mv`, values are uncalibrated mV), ordered by
+row then column (P11..P14, P21..P24, P31..P34), followed by the spare channels by sensor id
+(S13_mv..S16_mv). The column <-> ADS1115 channel mapping comes from
+`psagro_control/config/soil_sensors.yaml` when `psagro_logger` starts (e.g. P13_mv holds channel S7).
+
+**Header changes never mix in one file.** If the mapping changes so that the header differs,
+the logger writes the rest of that day to `sensors_YYYY-MM-DD_HHMM.csv` (new header). A day can
+therefore have several files; read all `sensors_<day>*.csv` files, each with its own header.
+
+**The 2026-12-15 file was converted** from the first v2 header (`S1_mv..S16_mv` in ADS1115
+channel order) to the position-based header on 2026-12-15 evening: only the column names/order
+changed (S1->P11, S2->P12, S7->P13, S11->P14, S3->P21, S4->P22, S8->P23, S10->P24, S5->P31,
+S6->P32, S12->P33, S9->P34, S13..S16 unchanged); every value is identical (verified).
+
+### `v2/mapping_history.csv`
+
+Which column held which sensor, since when. Written by `psagro_logger` at startup; the whole
+current mapping is appended (one row per column, all with the same `effective_from`) whenever it
+differs from the last entry. The first block is the initial mapping (2026-12-15).
+
+```
+effective_from, column, sensor, row, col, treatment, spare
+```
+`sensor` is the ADS1115 channel id (S1..S16), `row`/`col`/`treatment` are empty for spare columns,
+`spare` is 0/1. Use it together with the sensors files to know the treatment of a column at a
+given time (the treatment changes with the experiment, the position never does).
+
+### `v2/web/web_commands_YYYY-MM-DD.csv`
+
+Audit log of the web dashboard's manual pump control (written by `web_dashboard`; flush + fsync).
+
+```
+time, client_ip, pump, action, result, detail
+```
+- `action`: `on` | `off` | `auto_off` (server switched the pump off after `web_max_on_s`, `client_ip` = `server`) | `login`
+- `result`: `ok` | `noop` (already on) | `rejected` (scheduled run active / pump board silent) |
+  `rate_limited` | `bad_request` | `unauthorized` | `bad_pin` | `forbidden_origin`
+- Web runs appear in the irrigation log with `source=web`.
+
 
 ### `v2/irrigation/irrigation_YYYY-MM-DD.csv`
 
@@ -58,25 +99,25 @@ end_reason, flow_pulses, volume_l_est
 ## v2 soil sensor mapping
 
 Plants are arranged in a 3-row x 4-column grid; the column is the box (Kutu).
-The permanent ID is the **position** `P<row><col>`. The CSV columns stay `S1_mv..S16_mv`
-(ADS1115 channel order). The physical mapping was found on 2026-12-15 by removing each
+The permanent ID is the **position** `P<row><col>`. The CSV columns are named after it
+(`P11_mv`..`P34_mv`; spares `S13_mv..S16_mv`). The physical mapping was found on 2026-12-15 by removing each
 sensor in turn and watching `/soil_mv`.
 
-| CSV column | ID | Row | Col (box) | Treatment |
+| CSV column | ADS1115 channel | Row | Col (box) | Treatment |
 |---|---|---|---|---|
-| S1_mv | P11 | 1 | 1 | T2 |
-| S2_mv | P12 | 1 | 2 | T3 |
-| S7_mv | P13 | 1 | 3 | T1 |
-| S11_mv | P14 | 1 | 4 | T1 |
-| S3_mv | P21 | 2 | 1 | T3 |
-| S4_mv | P22 | 2 | 2 | T1 |
-| S8_mv | P23 | 2 | 3 | T3 |
-| S10_mv | P24 | 2 | 4 | T1 |
-| S5_mv | P31 | 3 | 1 | T1 |
-| S6_mv | P32 | 3 | 2 | T2 |
-| S12_mv | P33 | 3 | 3 | T2 |
-| S9_mv | P34 | 3 | 4 | T1 |
-| S13_mv .. S16_mv | spare | – | – | – |
+| P11_mv | S1 | 1 | 1 | T2 |
+| P12_mv | S2 | 1 | 2 | T3 |
+| P13_mv | S7 | 1 | 3 | T1 |
+| P14_mv | S11 | 1 | 4 | T1 |
+| P21_mv | S3 | 2 | 1 | T3 |
+| P22_mv | S4 | 2 | 2 | T1 |
+| P23_mv | S8 | 2 | 3 | T3 |
+| P24_mv | S10 | 2 | 4 | T1 |
+| P31_mv | S5 | 3 | 1 | T1 |
+| P32_mv | S6 | 3 | 2 | T2 |
+| P33_mv | S12 | 3 | 3 | T2 |
+| P34_mv | S9 | 3 | 4 | T1 |
+| S13_mv .. S16_mv | S13 .. S16 | – | – | spare |
 
 **Treatments may change between experiments** (the IDs/positions never do). The assignment
 above is valid **since 2026-12-15**; any later change is recorded in the workspace file
