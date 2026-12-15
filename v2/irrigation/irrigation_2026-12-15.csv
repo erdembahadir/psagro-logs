@@ -1,0 +1,3 @@
+start_time,end_time,pump,source,planned_s,actual_s,end_reason,flow_pulses,volume_l_est
+2026-12-15T19:13:53,2026-12-15T19:13:55,4,manual,,2.2,off_cmd,,
+2026-12-15T19:14:30,2026-12-15T19:14:32,1,manual,,2.3,off_cmd,0,0.000
