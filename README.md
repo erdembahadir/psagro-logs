@@ -53,3 +53,30 @@ end_reason, flow_pulses, volume_l_est
 - `planned_s`: empty when there is no planned duration (manual)
 - `end_reason`: `off_cmd` | `auto_off` | `all_off` | `shutdown` | `unknown`
 - `flow_pulses`, `volume_l_est`: pumps 1-2 only (flow sensors); empty for pumps 3-4
+
+## v2 soil sensor mapping
+
+Plants are arranged in a 3-row x 4-column grid; the column is the box (Kutu).
+The permanent ID is the **position** `P<row><col>`. The CSV columns stay `S1_mv..S16_mv`
+(ADS1115 channel order). The physical mapping was found on 2026-12-15 by removing each
+sensor in turn and watching `/soil_mv`.
+
+| CSV column | ID | Row | Col (box) | Treatment |
+|---|---|---|---|---|
+| S1_mv | P11 | 1 | 1 | T2 |
+| S2_mv | P12 | 1 | 2 | T3 |
+| S7_mv | P13 | 1 | 3 | T1 |
+| S11_mv | P14 | 1 | 4 | T1 |
+| S3_mv | P21 | 2 | 1 | T3 |
+| S4_mv | P22 | 2 | 2 | T1 |
+| S8_mv | P23 | 2 | 3 | T3 |
+| S10_mv | P24 | 2 | 4 | T1 |
+| S5_mv | P31 | 3 | 1 | T1 |
+| S6_mv | P32 | 3 | 2 | T2 |
+| S12_mv | P33 | 3 | 3 | T2 |
+| S9_mv | P34 | 3 | 4 | T1 |
+| S13_mv .. S16_mv | spare | – | – | – |
+
+**Treatments may change between experiments** (the IDs/positions never do). The assignment
+above is valid **since 2026-12-15**; any later change is recorded in the workspace file
+`psagro_control/config/soil_sensors.yaml` (`treatment` fields and `treatment_assignment_since`).
