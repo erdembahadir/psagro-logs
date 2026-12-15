@@ -82,6 +82,20 @@ time, client_ip, pump, action, result, detail
   `rate_limited` | `bad_request` | `unauthorized` | `bad_pin` | `forbidden_origin`
 - Web runs appear in the irrigation log with `source=web`.
 
+**Web-control switch (local authority).** Only the Pi GUI (Manuel tab, "Web kontrolü: Açık / Kapalı") decides whether the
+web may switch pumps **on**. The GUI publishes `std_msgs/Bool` on `/web_control_enabled` (reliable, transient-local,
+depth 1) at startup, on every change and every 5 s; the choice is stored in `~/.psagro_ui.json` (`"web_control"`,
+default `false`, so web control starts disabled after deployment). The dashboard treats the switch as
+`enabled` / `disabled` / `unknown` (no message yet, or none for 15 s = GUI down; `unknown` behaves like `disabled`).
+It is exposed as `web_control` in `/api/state` and `/events`. While not `enabled`: "on" is refused with HTTP 423, "off"
+is still accepted, and any pump the web switched on is switched off immediately.
+
+Extra audit rows for the switch:
+- `rejected`, detail `web_control_disabled` (or `web_control_disabled (pi gui not reachable)` when `unknown`): an "on" request refused with 423.
+- `server, <pump>, auto_off, ok, web_control_disabled`: pump switched off because the switch went to disabled/unknown.
+- `server, (blank pump), web_control, <enabled|disabled|unknown>, was=<previous>`: every state change seen by the dashboard
+  (the first row after a dashboard start shows `was=start`).
+
 
 ### `v2/irrigation/irrigation_YYYY-MM-DD.csv`
 
