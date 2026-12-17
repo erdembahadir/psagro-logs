@@ -110,6 +110,50 @@ end_reason, flow_pulses, volume_l_est
 - `end_reason`: `off_cmd` | `auto_off` | `all_off` | `shutdown` | `unknown`
 - `flow_pulses`, `volume_l_est`: pumps 1-2 only (flow sensors); empty for pumps 3-4
 
+### Camera images: `v2/camera_mapping_history.csv`, `v2/images/daily_index.csv` (from 2026-12-17)
+
+Images are pulled from the camera PC by the ROS 2 node `camera_sync` (read-only rsync). **No images are
+stored in this repository**, only the two small CSVs below. Both are written with flush + fsync.
+
+`v2/camera_mapping_history.csv`: which USB port / plant each camera number meant, since when. The whole
+mapping (one row per camera, same `effective_from`) is appended at node startup whenever it differs from
+the last entry.
+
+```
+effective_from, camera, by_path, type, plant, extra_plants
+```
+`type` is `plant` or `overview`; `plant` is empty while unmapped; `extra_plants` is `;`-separated.
+
+`v2/images/daily_index.csv`: one row per camera per day, appended when that day's image is finalized
+(at least 2 h after local midnight, once the capture log has passed midnight). The daily image is the
+successful capture closest to 12:00 local time; check `capture_time`, because on a day with few captures
+it can be far from noon (2026-12-15 has evening images only: the archive starts at 20:15).
+
+```
+date, camera, plant, capture_time, file, plant_mv,
+P11_mv .. P14_mv, P21_mv .. P24_mv, P31_mv .. P34_mv,
+temperature, humidity, soil_dt_s, climate_dt_s, soil_source, climate_source
+```
+- `plant`, `plant_mv`: the plant mapped to the camera when the image was pulled, and its value (empty if unmapped).
+- `file`: path relative to `~/psagro_images` on the Pi.
+- `*_dt_s`: sensor reading time minus capture time, in seconds. `*_source`: `live` (2 h in-memory buffer of
+  `/soil_mv` and `/climate`, nearest within 2 min) or `log_csv` (nearest row of `v2/sensors/`, within 15 min).
+  Empty values = no reading close enough.
+- `capture_time` comes from the file name, i.e. the camera PC's clock (NTP, Europe/Istanbul).
+
+Layout of `~/psagro_images` on the Pi (not in git):
+
+```
+latest/camera_N.jpg               newest capture, full resolution (1920x1080)
+latest/camera_N_thumb.jpg         same, 800 px wide, JPEG q80
+latest/camera_N.json              capture time, source file, plant, sensor snapshot
+recent/camera_N/camera_N_<YYYYMMDD_HHMMSS_ffffff>_thumb.jpg   every pulled capture, 800 px, kept 48 h
+daily/YYYY-MM-DD/camera_N.jpg     closest-to-noon capture of the day, full resolution, kept forever
+daily/YYYY-MM-DD/camera_N.json    its sidecar (same fields + date, finalized)
+.sync/                            node state: log position, pending files, staging, lock
+```
+Weekly views are derived from `daily/`; nothing is stored per week.
+
 ## v2 soil sensor mapping
 
 Plants are arranged in a 3-row x 4-column grid; the column is the box (Kutu).
