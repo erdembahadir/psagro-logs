@@ -1,0 +1,8 @@
+start_time,end_time,pump,source,planned_s,actual_s,end_reason,flow_pulses,volume_l_est
+2026-12-17T14:00:01,2026-12-17T14:00:15,1,schedule,14,14.0,off_cmd,0,0.000
+2026-12-17T14:00:15,2026-12-17T14:00:35,2,schedule,20,20.0,off_cmd,0,0.000
+2026-12-17T14:00:35,2026-12-17T14:00:52,3,schedule,17,17.0,off_cmd,,
+2026-12-17T14:00:52,2026-12-17T14:01:06,4,schedule,14,14.0,off_cmd,,
+2026-12-17T18:48:19,2026-12-17T18:48:22,1,firebase,,3.0,off_cmd,0,0.000
+2026-12-17T18:51:27,2026-12-17T18:51:30,1,firebase,,2.1,off_cmd,0,0.000
+2026-12-17T18:51:36,2026-12-17T18:51:38,4,firebase,,2.3,off_cmd,,

@@ -1,0 +1,14 @@
+time,client_ip,pump,action,result,detail
+2026-12-17T16:47:13,server,,web_control,disabled,was=start
+2026-12-17T18:45:26,server,,web_control,unknown,was=start
+2026-12-17T18:45:28,server,,web_control,disabled,was=unknown
+2026-12-17T18:47:48,server,,web_control,enabled,was=disabled
+2026-12-17T18:48:19,firebase,1,on,ok,auto_off_in=60s channel=firebase key=B4QN-AVSM-VZTZ-RY9F
+2026-12-17T18:48:22,firebase,1,off,ok,channel=firebase key=B4QN-AVSM-VZTZ-RY9F
+2026-12-17T18:51:27,firebase,1,on,ok,auto_off_in=60s channel=firebase key=9ZMZ-R8Z5-M9QW-59C5
+2026-12-17T18:51:30,firebase,1,off,ok,channel=firebase key=9ZMZ-R8Z5-M9QW-59C5
+2026-12-17T18:51:36,firebase,4,on,ok,auto_off_in=60s channel=firebase key=9ZMZ-R8Z5-M9QW-59C5
+2026-12-17T18:51:37,firebase,4,off,rate_limited,channel=firebase key=9ZMZ-R8Z5-M9QW-59C5
+2026-12-17T18:51:38,firebase,4,off,ok,channel=firebase key=9ZMZ-R8Z5-M9QW-59C5
+2026-12-17T18:55:09,server,,web_control,disabled,was=enabled
+2026-12-17T19:40:22,server,,web_control,disabled,was=start
