@@ -1,0 +1,2 @@
+time,client_ip,pump,action,result,detail
+2026-12-24T18:29:30,server,,web_control,disabled,was=start
